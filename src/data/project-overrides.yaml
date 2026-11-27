@@ -21,8 +21,6 @@ names:
 images:
   # OG image is a stale copy of mabr's teaser; the page itself shows this figure.
   soft-robot-sim-to-real: https://omron-sinicx.github.io/soft-robot-sim-to-real/assets/proposed_rev1.png
-  # OG teaser.png is a tiny robot on an all-black frame (reads as broken on a card); use the page's header photo.
-  maru: https://omron-sinicx.github.io/maru/teaser.jpg
 
 # Venue label. Read from the page's template.yaml (`conference:`); set here to fix or fill it in.
 # No venue → a gray "Preprint" label (also shown for a value like "Preprint" or "arXiv 2026").
