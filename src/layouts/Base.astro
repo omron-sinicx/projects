@@ -58,6 +58,32 @@ const links = [
     <Font cssVariable="--font-krona" />
     <!-- Lets CSS hide teasers until images.ts marks them loaded; without JS they show as usual. -->
     <script is:inline>document.documentElement.dataset.js = '';</script>
+    <!--
+      Card morphs between pages. Naming every card made each navigation snapshot dozens of cards (and
+      their teasers), on screen or not, so a card gets its view-transition-name only while it is on
+      screen, and only for that transition: on the page being left (pageswap) and the page being
+      revealed (pagereveal). Same-named cards on both sides morph; the rest cross-fade with the page.
+      Inline in <head> so the pagereveal listener exists before the first render. Without JS it is a fade.
+    -->
+    <script is:inline>
+      (() => {
+        const name = (vt) => {
+          if (!vt) return;
+          const named = [];
+          for (const card of document.querySelectorAll('[data-vt-name]')) {
+            const r = card.getBoundingClientRect();
+            if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) {
+              card.style.viewTransitionName = card.dataset.vtName;
+              named.push(card);
+            }
+          }
+          // Clear afterwards, so a page restored from the back/forward cache starts clean.
+          vt.finished.finally(() => named.forEach((card) => (card.style.viewTransitionName = '')));
+        };
+        addEventListener('pageswap', (e) => name(e.viewTransition));
+        addEventListener('pagereveal', (e) => name(e.viewTransition));
+      })();
+    </script>
     <!-- Prerender this site's own pages on hover so page-to-page transitions start instantly. -->
     <script type="speculationrules" set:html={JSON.stringify(speculationRules)} />
     <slot name="head" />

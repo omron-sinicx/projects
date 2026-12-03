@@ -1,13 +1,15 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import XMark from './XMark.astro';
+import { thumb } from '../lib/thumb';
 
 interface Props {
   project: CollectionEntry<'projects'>;
   /**
    * Section the card is listed under (area or theme id). A project can appear in several sections of one
    * page, and view-transition names must be unique, so the name is per section: the same card in the same
-   * section morphs between pages.
+   * section morphs between pages. The name is only applied to cards on screen during a page-to-page
+   * transition (script in Base.astro); naming every card made each navigation capture dozens of them.
    */
   scope: string;
 }
@@ -23,7 +25,9 @@ const label = venue && !/^preprint$/i.test(venue) ? venue : 'Preprint';
 const split = title.match(/^(.{1,40}?):\s+(.+)$/);
 const name = project.data.shortName ?? (split ? split[1] : project.id).replace(/^[^\p{L}\p{N}]+/u, '');
 const headline = split ? split[2] : title;
-// `image` is the project's own teaser URL, hot-linked as-is; no image → the X-mark placeholder.
+// `image` is the project's own teaser URL, shown as a small webp made at build time (lib/thumb.ts);
+// no image → the X-mark placeholder.
+const teaser = image ? await thumb(image, imageWidth, imageHeight) : undefined;
 // Teasers near the card's 2:1 fill it; taller or wider figures are shown whole on white rather than cropped.
 const ratio = imageWidth && imageHeight ? imageWidth / imageHeight : 2;
 const fit = ratio > 1.6 && ratio < 2.6 ? 'object-cover' : 'object-contain';
@@ -33,18 +37,18 @@ const fit = ratio > 1.6 && ratio < 2.6 ? 'object-cover' : 'object-contain';
   class="card @container"
   data-id={project.id}
   data-name={name}
-  style={`view-transition-name: c-${scope}-${project.id.replace(/[^\w-]/g, '_')}`}
+  data-vt-name={`c-${scope}-${project.id.replace(/[^\w-]/g, '_')}`}
 >
   <a class="card-link group" href={url}>
     <div class="teaser-frame overflow-hidden rounded-card bg-thumb">
       {
-        image ? (
+        teaser ? (
           <img
             class:list={['teaser teaser-img aspect-[2/1] w-full bg-teaser', fit]}
-            src={image}
+            src={teaser.src}
             alt=""
-            width={imageWidth}
-            height={imageHeight}
+            width={teaser.width}
+            height={teaser.height}
             loading="lazy"
             decoding="async"
           />

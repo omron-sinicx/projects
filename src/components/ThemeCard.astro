@@ -1,6 +1,7 @@
 ---
 import xmark from '../assets/sinicx-xmark.png';
 import { themeHref, type Theme } from '../lib/categories';
+import { thumb } from '../lib/thumb';
 
 interface Props {
   theme: Theme;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { theme, count, previews = [] } = Astro.props;
+const strip = await Promise.all(previews.slice(0, 4).map(async (src) => (await thumb(src)).src));
 ---
 
 <a
@@ -26,9 +28,9 @@ const { theme, count, previews = [] } = Astro.props;
     <span class="line-clamp-2 max-w-[56ch] text-[13px] leading-relaxed text-on-theme-muted">{theme.description}</span>
   </div>
   {
-    previews.length > 0 && (
+    strip.length > 0 && (
       <ul class="hidden list-none grid-cols-2 gap-2 p-0 @[15rem]:grid @[26rem]:grid-cols-4" aria-hidden="true">
-        {previews.slice(0, 4).map((src, i) => (
+        {strip.map((src, i) => (
           <li class:list={['overflow-hidden rounded-md bg-teaser', i >= 2 && 'hidden @[26rem]:block']}>
             <img class="aspect-[2/1] w-full object-cover" src={src} alt="" loading="lazy" decoding="async" />
           </li>

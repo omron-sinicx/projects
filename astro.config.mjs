@@ -8,7 +8,8 @@ export default defineConfig({
   base: '/projects',
   trailingSlash: 'always',
   output: 'static',
-  image: { domains: ['omron-sinicx.github.io'] },
+  // Card thumbnails are made from these teasers at build time (src/lib/thumb.ts); GIFs keep only their first frame.
+  image: { domains: ['omron-sinicx.github.io'], service: { entrypoint: './src/lib/image-service.ts' } },
   vite: { plugins: [tailwindcss()] },
   fonts: [
     {

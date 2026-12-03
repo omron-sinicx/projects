@@ -22,6 +22,7 @@
     "cheerio": "^1.2.0",
     "image-size": "^2.0.4",
     "satori": "^0.62.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "yaml": "^2.9.1"
   },
